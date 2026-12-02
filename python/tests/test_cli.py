@@ -38,6 +38,17 @@ def test_package_schemas_match_the_repository_copy():
     assert cli.load_schemas() == json.loads(REPO_SCHEMAS.read_text(encoding="utf-8"))
 
 
+def test_schema_contains_only_the_definitions_of_its_module():
+    document = cli.load_schemas()
+    for module in document["x-modules"]:
+        schema = cli.input_schema(module)
+        names = {ref.rsplit("/", 1)[-1] for ref in _refs(schema)}
+        assert set(schema["$defs"]) == names, module  # every reference resolves, nothing unused
+    uw = cli.input_schema("uw_din_en_iso_10077-1")
+    assert "Input_datenerfassung" not in uw["$defs"]
+    assert len(json.dumps(uw)) < 5000
+
+
 def test_schema_works_offline_and_resolves_references(capsys):
     assert cli.main(["schema", "uwert_glaser_din4108-3", "--simple"]) == 0
     schema = json.loads(capsys.readouterr().out)

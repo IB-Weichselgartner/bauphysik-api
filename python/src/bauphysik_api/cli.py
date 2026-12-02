@@ -72,8 +72,30 @@ def input_schema(module_name: str, simple: bool = False, document: Optional[dict
         return value
 
     root = rewrite(copy.deepcopy(components[refs[field]]))
+    # Only the definitions this module reaches, directly or through other
+    # definitions. All of them made every schema about 53k characters.
+    used: set[str] = set()
+    pending = _ref_names(root)
+    while pending:
+        name = pending.pop()
+        if name not in used:
+            used.add(name)
+            pending |= _ref_names(components[name])
     return {"$schema": "https://json-schema.org/draft/2020-12/schema", **root,
-            "$defs": {name: rewrite(schema) for name, schema in components.items()}}
+            "$defs": {name: rewrite(components[name]) for name in sorted(used)}}
+
+
+def _ref_names(value: Any) -> set[str]:
+    """Names of the component schemas ``value`` refers to (``#/…/schemas/<name>`` or ``#/$defs/<name>``)."""
+    if isinstance(value, dict):
+        names = {v.rsplit("/", 1)[-1] for k, v in value.items() if k == "$ref" and isinstance(v, str)}
+        for k, v in value.items():
+            if k != "$ref":
+                names |= _ref_names(v)
+        return names
+    if isinstance(value, list):
+        return set().union(*(_ref_names(v) for v in value)) if value else set()
+    return set()
 
 
 def validate_input(module_name: str, data: Any, simple: bool = False) -> None:
