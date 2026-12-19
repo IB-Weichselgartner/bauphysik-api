@@ -88,6 +88,21 @@ bauphysik calc create <project_uuid> uwert_glaser_din4108-3 "AW Bestand gedämmt
 `result_data` enthält unter anderem `R_total` in m²K/W. Der U-Wert ist dessen
 Kehrwert, hier rund 0,22 W/(m²K).
 
+Schichten aus zwei Materialien (z. B. Sparren und Dämmung) bekommen `components`
+statt `material`. Hölzer gelten als in gleicher Richtung liegend. Liegt eine
+Schicht quer dazu, etwa eine Querlattung auf Sparren, bekommt sie
+`"rotated": true`. Bezug ist die Grundrichtung des Bauteils, nicht die
+Nachbarschicht:
+
+```json
+[
+  {"name": "Lattung", "thickness_m": 0.04, "rotated": true, "components": [
+    {"material": "Fichte", "fraction": 0.1}, {"material": "Mineralwolle 035", "fraction": 0.9}]},
+  {"name": "Sparren", "thickness_m": 0.20, "components": [
+    {"material": "Fichte", "fraction": 0.14}, {"material": "Mineralwolle 035", "fraction": 0.86}]}
+]
+```
+
 ## Grenzen
 
 - Gerechnet wird auf dem Server, für jede Berechnung gilt das Rechenbudget des

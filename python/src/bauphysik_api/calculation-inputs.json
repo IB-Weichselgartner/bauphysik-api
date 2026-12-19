@@ -80,6 +80,12 @@
             "title": "Enabled",
             "type": "boolean"
           },
+          "rotated": {
+            "default": false,
+            "description": "Studs/battens run at 90 degrees to the component's base direction (not relative to the adjacent layer), e.g. cross battens on rafters. Only relevant for layers with two materials; layers with the same value are treated as aligned.",
+            "title": "Rotated",
+            "type": "boolean"
+          },
           "components": {
             "items": {
               "$ref": "#/components/schemas/LayerComponent"
@@ -1923,6 +1929,12 @@
           "enabled": {
             "default": true,
             "title": "Enabled",
+            "type": "boolean"
+          },
+          "rotated": {
+            "default": false,
+            "description": "Studs/battens run at 90 degrees to the component's base direction (not relative to the adjacent layer), e.g. cross battens on rafters. Only relevant for layers with two materials; layers with the same value are treated as aligned.",
+            "title": "Rotated",
             "type": "boolean"
           },
           "mode": {
